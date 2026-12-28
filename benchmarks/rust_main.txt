@@ -1,0 +1,35 @@
+use pulse_core::{Profile, Vault, bench_script, bench_payload};
+use std::{env,fs,hint::black_box,time::Instant,fmt::Display};
+
+fn measure<T: PartialEq + Display>(n:usize, f: impl Fn()->T) {
+    let expected=f();
+    let mut sink=f();
+    let start=Instant::now();
+    for _ in 0..n {sink=black_box(f());}
+    let elapsed=start.elapsed().as_nanos();
+    assert!(sink==expected);
+    print!("{elapsed}\n{sink}");
+}
+
+fn main(){
+    let a:Vec<_>=env::args().collect();
+    let n=a[2].parse::<usize>().unwrap();
+    let text=fs::read_to_string(&a[3]).unwrap();
+    match a[1].as_str(){
+        "profile"=>measure(n,||{
+            let p:Profile=serde_json::from_str(black_box(&text)).unwrap();
+            p.validate().unwrap();
+            p.username
+        }),
+        "session"=>{
+            let v=Vault{token:text,..Default::default()};
+            measure(n,||if black_box(&v).valid() {"true"} else {"false"})
+        }
+        "callback"=>measure(n,||bench_script(black_box(&text)).unwrap()),
+        "payload"=>{
+            let data:serde_json::Value=serde_json::from_str(&text).unwrap();
+            measure(n,||bench_payload(black_box(&data),"PulseKey2026ABCD").unwrap())
+        }
+        _=>panic!("unknown case")
+    }
+}

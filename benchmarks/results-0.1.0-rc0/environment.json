@@ -1,0 +1,19 @@
+{
+  "cpu": "13th Gen Intel(R) Core(TM) i9-13980HX",
+  "system": "Windows-11-10.0.26200-SP0",
+  "go": "go version go1.27.0 windows/amd64",
+  "rust": "rustc 1.94.1 (e408947bf 2026-03-25)",
+  "python": "3.13.5",
+  "generated": "2026-12-28T13:35:34.006865+08:00",
+  "warmup": 6,
+  "Go": {
+    "bytes": 8481280,
+    "sha256": "bc365f1af4037bd280ad0082b0b621698196b841340c43efe717eb0b8dee841e"
+  },
+  "Rust": {
+    "bytes": 6004736,
+    "sha256": "68a5afe9516011fb08a96033bc6b9cd14d4f2d2eb2d53165ec26e7c0a7308537"
+  },
+  "version": "0.1.0-rc0",
+  "release": "strip=true\n\nlto = \"fat\"\ncodegen-units = 1\nopt-level = \"s\"\npanic = \"abort\""
+}

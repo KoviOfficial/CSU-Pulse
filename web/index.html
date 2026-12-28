@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CSU Pulse</title>
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <style>
+    :root {
+      --bg: #0b0d10;
+      --surface: #13161b;
+      --surface-2: #191d24;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.15);
+      --text: #f3f4f6;
+      --muted: #8b93a1;
+      --dim: #5c6472;
+      --ok: #34d399;
+      --ok-bg: rgba(52, 211, 153, 0.12);
+      --warn: #fbbf24;
+      --danger: #f87171;
+      --danger-bg: rgba(248, 113, 113, 0.12);
+      --radius: 14px;
+      --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg);
+      background-image:
+        var(--noise),
+        radial-gradient(ellipse 70% 45% at 50% -10%, rgba(56, 189, 248, 0.07), transparent);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 13.5px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 36px 20px 56px;
+    }
+
+    /* Top Bar */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--dim);
+      flex-shrink: 0;
+    }
+    .status-dot.live {
+      background: var(--ok);
+      box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.16);
+    }
+    .brand-title {
+      font-size: 16px;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+    .brand-meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Segmented Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 4px;
+      margin-bottom: 18px;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 550;
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active {
+      background: var(--surface-2);
+      color: var(--text);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Main Panel */
+    .panel {
+      display: none;
+      background: var(--surface);
+      background-image: var(--noise);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .panel.active { display: block; }
+
+    .section {
+      padding: 20px 22px;
+      border-bottom: 1px solid var(--border);
+    }
+    .section:last-child { border-bottom: none; }
+
+    .section-hd {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .section-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.02em;
+    }
+    .tag {
+      font-size: 11.5px;
+      font-weight: 550;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--muted);
+    }
+    .tag.ok { background: var(--ok-bg); color: var(--ok); }
+
+    /* Form Grid */
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .row-3 { display: grid; grid-template-columns: 1.15fr 1fr 0.75fr; gap: 12px; }
+    .stack { display: flex; flex-direction: column; gap: 12px; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    label { font-size: 12px; color: var(--muted); font-weight: 500; }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="number"],
+    input[type="date"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: #0e1014;
+      color: var(--text);
+      font-size: 13px;
+      font-family: inherit;
+      color-scheme: dark;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: rgba(255, 255, 255, 0.28);
+      background: #0a0c0f;
+    }
+    input::placeholder, textarea::placeholder { color: var(--dim); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 550;
+      padding: 8px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+    }
+    .btn:hover:not(:disabled) {
+      background: #222731;
+      border-color: rgba(255, 255, 255, 0.24);
+    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn.primary {
+      background: #f3f4f6;
+      border-color: #f3f4f6;
+      color: #0b0d10;
+      font-weight: 650;
+    }
+    .btn.primary:hover:not(:disabled) { background: #ffffff; }
+
+    .btn.danger {
+      background: transparent;
+      border-color: rgba(248, 113, 113, 0.32);
+      color: var(--danger);
+    }
+    .btn.danger:hover:not(:disabled) { background: var(--danger-bg); }
+
+    .btn.ghost {
+      border-color: transparent;
+      background: transparent;
+      color: var(--muted);
+      padding: 7px 10px;
+    }
+    .btn.ghost:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .actions.end { justify-content: space-between; }
+
+    /* Clean Dark Switch */
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+    }
+    .switch-row + .switch-row { border-top: 1px solid var(--border); }
+    .switch-label { font-size: 13.5px; color: var(--text); }
+    .switch-sub { font-size: 12px; color: var(--muted); margin-top: 1px; }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 40px;
+      height: 22px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+    .slider {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background: #272c35;
+      border: 1px solid var(--border);
+      transition: background 0.18s;
+    }
+    .slider::before {
+      content: "";
+      position: absolute;
+      left: 2px;
+      top: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #9ca3af;
+      transition: transform 0.18s, background 0.18s;
+    }
+    .switch input:checked + .slider {
+      background: var(--ok-bg);
+      border-color: rgba(52, 211, 153, 0.4);
+    }
+    .switch input:checked + .slider::before {
+      transform: translateX(18px);
+      background: var(--ok);
+    }
+
+    /* Terminal Log */
+    .log-box {
+      background: #090b0e;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.6;
+      color: #c7cedb;
+      height: 280px;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    details {
+      margin-top: 2px;
+    }
+    summary {
+      cursor: pointer;
+      font-size: 12.5px;
+      color: var(--muted);
+      user-select: none;
+    }
+    summary:hover { color: var(--text); }
+    .code-line {
+      margin: 10px 0;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #090b0e;
+      border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      color: #9ca3af;
+      word-break: break-all;
+    }
+
+    .toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 550;
+      background: #1f242d;
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      display: none;
+      z-index: 100;
+    }
+    .toast.ok { border-color: rgba(52, 211, 153, 0.4); color: #a7f3d0; }
+    .toast.err { border-color: rgba(248, 113, 113, 0.45); color: #fecaca; }
+
+    @media (max-width: 560px) {
+      .header { flex-direction: column; align-items: stretch; }
+      .row-2, .row-3 { grid-template-columns: 1fr; }
+    }
+  
+    .field, .field input {min-width:0}
+    .app {max-width:900px;padding:26px 32px}
+    .brand-title small {font-size:11px;color:var(--ok);margin-left:5px}
+    .header {flex-wrap:wrap}
+    .brand-meta {font-variant-numeric:tabular-nums}
+    @media(min-width:800px){
+      #tab-setup.active {display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+      #tab-setup .section {margin:0;min-width:0}
+      #tab-setup .row-3 {grid-template-columns:1fr 1fr}
+      #tab-setup .row-3 .field:first-child {grid-column:1/-1}
+      #tab-setup .section:first-child {grid-column:1/-1}
+      #tab-setup > :not(.section){grid-column:1/-1}
+    }
+    @media(max-width:640px){.app{padding:20px 16px}}
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <div class="app">
+    <!-- Minimal Header -->
+    <header class="header">
+      <div class="brand">
+        <span id="statusDot" class="status-dot"></span>
+        <div>
+          <h1 class="brand-title">CSU Pulse <small>0.1.0-rc0</small></h1>
+          <div class="brand-meta" id="headerMeta">加载中...</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn primary" id="btnArm" disabled>开启定时</button>
+        <button class="btn danger" id="btnDisarm" style="display:none;">停用</button>
+        <button class="btn" id="btnPunch">立即打卡</button>
+        <button class="btn ghost" id="btnExit">关闭</button>
+      </div>
+    </header>
+
+    <!-- 3 Clean Tabs -->
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="setup">基础设置</button>
+      <button class="tab-btn" data-tab="notify">通知推送</button>
+      <button class="tab-btn" data-tab="logs">运行日志</button>
+    </nav>
+
+    <!-- Tab 1: Core Setup -->
+    <section class="panel active" id="tab-setup">
+      <div class="section">
+        <div class="section-hd">
+          <span class="section-title">账号</span>
+          <span id="authTag" class="tag">未配置</span>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label for="username">学号</label>
+            <input id="username" type="text" placeholder="学号 / 工号" autocomplete="username" />
+          </div>
+          <div class="field">
+            <label for="password">密码</label>
+            <input id="password" type="password" placeholder="本机钥匙串加密保存" autocomplete="current-password" />
+          </div>
+        </div>
+        <div class="actions end">
+          <button class="btn" id="btnVerify">验证登录</button>
+          <button class="btn ghost" id="btnClearVault" style="display:none; color:var(--danger);">清空凭据</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-hd">
+          <span class="section-title">位置（GCJ-02）</span>
+        </div>
+        <div class="stack">
+          <div class="field">
+            <select id="preset">
+              <option value="">自定义坐标</option>
+              <option value="112.936200,28.161500,潇湘校区">潇湘校区</option>
+              <option value="112.927800,28.172500,岳麓山校区">岳麓山校区</option>
+              <option value="112.936800,28.153800,南校区">南校区</option>
+              <option value="112.990500,28.137500,铁道校区">铁道校区</option>
+              <option value="112.927500,28.215500,湘雅新校区">湘雅新校区</option>
+            </select>
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label for="lon">经度</label>
+              <input id="lon" type="number" step="0.000001" />
+            </div>
+            <div class="field">
+              <label for="lat">纬度</label>
+              <input id="lat" type="number" step="0.000001" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-hd">
+          <span class="section-title">定时计划</span>
+        </div>
+        <div class="row-3">
+          <div class="field">
+            <label for="untilDate">停止日期</label>
+            <input id="untilDate" type="date" />
+          </div>
+          <div class="field">
+            <label>北京时间（时 / 分）</label>
+            <div style="display:flex; gap:6px;">
+              <input id="hour" type="number" min="0" max="23" />
+              <input id="minute" type="number" min="0" max="59" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="scatter">偏移（米）</label>
+            <input id="scatter" type="number" min="0" max="200" step="1" />
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn primary" id="btnSave">保存设置</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 2: Notifications -->
+    <section class="panel" id="tab-notify">
+      <div class="section">
+        <div class="switch-row">
+          <div>
+            <div class="switch-label">系统桌面通知</div>
+            <div class="switch-sub">打卡异常、验证码或到期时提示</div>
+          </div>
+          <label class="switch">
+            <input id="desktopAlert" type="checkbox" />
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="switch-row">
+          <div>
+            <div class="switch-label">成功时也通知</div>
+            <div class="switch-sub">每晚完成后同步推送结果</div>
+          </div>
+          <label class="switch">
+            <input id="alertOnSuccess" type="checkbox" />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-hd">
+          <span class="section-title">Webhook</span>
+        </div>
+        <div class="stack">
+          <div class="field">
+            <label for="whDriver">平台</label>
+            <select id="whDriver">
+              <option value="auto">自动识别</option>
+              <option value="feishu">飞书</option>
+              <option value="bark">Bark</option>
+              <option value="dingtalk">钉钉</option>
+              <option value="wecom">企业微信</option>
+              <option value="serverchan">Server酱</option>
+              <option value="json">通用 JSON</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="whUrl">Webhook 地址</label>
+            <input id="whUrl" type="password" autocomplete="off" placeholder="留空不启用" />
+            <label><input id="clearWebhook" type="checkbox" style="width:auto"> 保存时移除已存地址</label>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn primary" id="btnSaveAlerts">保存</button>
+          <button class="btn" id="btnTestAlerts">发送测试</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 3: Logs -->
+    <section class="panel" id="tab-logs">
+      <div class="section">
+        <div class="section-hd">
+          <span class="section-title">最近日志</span>
+          <button class="btn ghost" id="btnReload">刷新</button>
+        </div>
+        <div class="log-box" id="logView">暂无日志</div>
+      </div>
+
+    </section>
+  </div>
+
+  <script src="main.js"></script>
+</body></html>

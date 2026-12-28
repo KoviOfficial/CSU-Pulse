@@ -4,7 +4,7 @@ resolver="2"
 
 [package]
 name="csu-pulse"
-version="0.1.0-rc0"
+version="0.1.0-rc1"
 license-file="LICENSE"
 edition="2021"
 

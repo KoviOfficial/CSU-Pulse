@@ -1,13 +1,13 @@
 # CSU Pulse · 中南大学平安打卡
 
 [![CI](https://github.com/KoviOfficial/CSU-Pulse/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/KoviOfficial/CSU-Pulse/actions/workflows/ci.yml)
-[![预发布版本](https://img.shields.io/badge/pre--release-v0.1.0--rc0-orange)](https://github.com/KoviOfficial/CSU-Pulse/releases/tag/v0.1.0-rc0)
+[![预发布版本](https://img.shields.io/badge/pre--release-v0.1.0--rc1-orange)](https://github.com/KoviOfficial/CSU-Pulse/releases/tag/v0.1.0-rc1)
 [![Windows x64](https://img.shields.io/badge/Windows-x64-0078D4)](#快速上手)
 [![Rust + Tauri](https://img.shields.io/badge/Rust-Tauri-24292f?logo=rust)](#编译与打包)
 
 CSU Pulse 是中南大学智慧学工「平安打卡」的非官方客户端。设置好每天的开始时间后，就可以关闭窗口。到点由操作系统启动一次命令行任务，先查询学校记录，只有当天需要打卡且允许提交时才发送请求，提交后再回查结果。
 
-**[下载 Windows 安装版](https://github.com/KoviOfficial/CSU-Pulse/releases/download/v0.1.0-rc0/CSU-Pulse-0.1.0-rc0-Windows-x64-Setup.exe)** · [免安装版](https://github.com/KoviOfficial/CSU-Pulse/releases/download/v0.1.0-rc0/csu-pulse.exe) · [所有版本](https://github.com/KoviOfficial/CSU-Pulse/releases)
+**[下载 Windows 安装版](https://github.com/KoviOfficial/CSU-Pulse/releases/download/v0.1.0-rc1/CSU-Pulse-0.1.0-rc1-Windows-x64-Setup.exe)** · [免安装版](https://github.com/KoviOfficial/CSU-Pulse/releases/download/v0.1.0-rc1/csu-pulse.exe) · [所有版本](https://github.com/KoviOfficial/CSU-Pulse/releases)
 
 [快速上手](#快速上手) · [工作原理](#工作原理) · [项目架构](#项目架构) · [编译与打包](#编译与打包) · [命令行](#命令行) · [Benchmark](#benchmark) · [致谢与许可](#致谢与许可)
 
@@ -15,13 +15,13 @@ CSU Pulse 是中南大学智慧学工「平安打卡」的非官方客户端。�
 
 ## 快速上手
 
-当前候选版 [v0.1.0-rc0](https://github.com/KoviOfficial/CSU-Pulse/releases/tag/v0.1.0-rc0) 面向 Windows x64，需要 [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)。安装版和单文件版任选其一。macOS 已有适配代码，尚未完成实机验证。
+当前候选版 [v0.1.0-rc1](https://github.com/KoviOfficial/CSU-Pulse/releases/tag/v0.1.0-rc1) 面向 Windows x64，需要 [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)。安装版和单文件版任选其一。macOS 已有适配代码，尚未完成实机验证。
 
 | Windows 发布文件 | 用途 |
 |---|---|
-| [CSU-Pulse-0.1.0-rc0-Windows-x64-Setup.exe](https://github.com/KoviOfficial/CSU-Pulse/releases/download/v0.1.0-rc0/CSU-Pulse-0.1.0-rc0-Windows-x64-Setup.exe) | 安装版，按向导安装后启动 |
-| [csu-pulse.exe](https://github.com/KoviOfficial/CSU-Pulse/releases/download/v0.1.0-rc0/csu-pulse.exe) | 单文件版，双击运行，无需安装 |
-| [SHA256SUMS.txt](https://github.com/KoviOfficial/CSU-Pulse/releases/download/v0.1.0-rc0/SHA256SUMS.txt) | 两个发布文件的 SHA-256 校验值。可用 `Get-FileHash .\csu-pulse.exe` 核对单文件版 |
+| [CSU-Pulse-0.1.0-rc1-Windows-x64-Setup.exe](https://github.com/KoviOfficial/CSU-Pulse/releases/download/v0.1.0-rc1/CSU-Pulse-0.1.0-rc1-Windows-x64-Setup.exe) | 安装版，按向导安装后启动 |
+| [csu-pulse.exe](https://github.com/KoviOfficial/CSU-Pulse/releases/download/v0.1.0-rc1/csu-pulse.exe) | 单文件版，双击运行，无需安装 |
+| [SHA256SUMS.txt](https://github.com/KoviOfficial/CSU-Pulse/releases/download/v0.1.0-rc1/SHA256SUMS.txt) | 两个发布文件的 SHA-256 校验值。可用 `Get-FileHash .\csu-pulse.exe` 核对单文件版 |
 
 两个候选版程序均未签名。安装版和单文件版共用同一 Windows 用户的数据目录，单文件版不会把账号和配置放在程序旁边。
 

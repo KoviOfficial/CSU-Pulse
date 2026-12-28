@@ -156,7 +156,7 @@ fn xml(p: &Profile, exe: &Path) -> String {
 <Actions Context="Author"><Exec><Command>{path}</Command><Arguments>punch --auto</Arguments></Exec></Actions></Task>"#
     )
 }
-pub fn arm(p: &Profile, exe: &Path) -> Result<()> {
+fn task_xml(p: &Profile, exe: &Path) -> Result<tempfile::TempPath> {
     let mut tmp = tempfile::Builder::new()
         .suffix(".xml")
         .tempfile_in(exe.parent().unwrap())?;
@@ -165,12 +165,17 @@ pub fn arm(p: &Profile, exe: &Path) -> Result<()> {
         .flat_map(u16::to_le_bytes)
         .collect();
     tmp.write_all(&bytes)?;
+    // Close the writer before schtasks opens the XML, but keep it until /Create returns.
+    Ok(tmp.into_temp_path())
+}
+pub fn arm(p: &Profile, exe: &Path) -> Result<()> {
+    let tmp = task_xml(p, exe)?;
     task(&[
         "/Create",
         "/TN",
         TASK,
         "/XML",
-        tmp.path().to_str().context("路径编码无效")?,
+        tmp.to_str().context("路径编码无效")?,
         "/F",
     ])
 }
@@ -185,6 +190,21 @@ $nodes.Item(1).InnerText=$env:PULSE_TEXT
 [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('Windows PowerShell').Show([Windows.UI.Notifications.ToastNotification]::new($xml))
 "#]).output()?;
     ensure!(out.status.success(), "系统通知失败");
+    Ok(())
+}
+#[test]
+fn task_xml_allows_exclusive_read() -> Result<()> {
+    use std::os::windows::fs::OpenOptionsExt;
+    let dir = tempfile::tempdir()?;
+    let exe = dir.path().join("fixture.exe");
+    let tmp = task_xml(&Profile::default(), &exe)?;
+    let path = tmp.to_path_buf();
+    fs::OpenOptions::new()
+        .read(true)
+        .share_mode(0)
+        .open(&path)?;
+    drop(tmp);
+    assert!(!path.try_exists()?);
     Ok(())
 }
 #[test]

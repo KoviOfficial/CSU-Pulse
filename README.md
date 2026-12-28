@@ -3,11 +3,12 @@
 [![CI](https://github.com/KoviOfficial/CSU-Pulse/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/KoviOfficial/CSU-Pulse/actions/workflows/ci.yml)
 [![预发布版本](https://img.shields.io/badge/pre--release-v0.1.0--rc1-orange)](https://github.com/KoviOfficial/CSU-Pulse/releases/tag/v0.1.0-rc1)
 [![Windows x64](https://img.shields.io/badge/Windows-x64-0078D4)](#快速上手)
+[![macOS Universal 2](https://img.shields.io/badge/macOS-Universal_2-24292f)](#macos-安装)
 [![Rust + Tauri](https://img.shields.io/badge/Rust-Tauri-24292f?logo=rust)](#编译与打包)
 
 CSU Pulse 是中南大学智慧学工「平安打卡」的非官方客户端。设置好每天的开始时间后，就可以关闭窗口。到点由操作系统启动一次命令行任务，先查询学校记录，只有当天需要打卡且允许提交时才发送请求，提交后再回查结果。
 
-**[下载 Windows 安装版](https://github.com/KoviOfficial/CSU-Pulse/releases/download/v0.1.0-rc1/CSU-Pulse-0.1.0-rc1-Windows-x64-Setup.exe)** · [免安装版](https://github.com/KoviOfficial/CSU-Pulse/releases/download/v0.1.0-rc1/csu-pulse.exe) · [所有版本](https://github.com/KoviOfficial/CSU-Pulse/releases)
+**[Windows 安装版](https://github.com/KoviOfficial/CSU-Pulse/releases/download/v0.1.0-rc1/CSU-Pulse-0.1.0-rc1-Windows-x64-Setup.exe)** · [Windows 免安装版](https://github.com/KoviOfficial/CSU-Pulse/releases/download/v0.1.0-rc1/csu-pulse.exe) · **[macOS 通用版](https://github.com/KoviOfficial/CSU-Pulse/releases/download/v0.1.0-rc1/CSU-Pulse-0.1.0-rc1-macOS-Universal.dmg)** · [所有版本](https://github.com/KoviOfficial/CSU-Pulse/releases)
 
 [快速上手](#快速上手) · [工作原理](#工作原理) · [项目架构](#项目架构) · [编译与打包](#编译与打包) · [命令行](#命令行) · [Benchmark](#benchmark) · [致谢与许可](#致谢与许可)
 
@@ -15,7 +16,11 @@ CSU Pulse 是中南大学智慧学工「平安打卡」的非官方客户端。�
 
 ## 快速上手
 
-当前候选版 [v0.1.0-rc1](https://github.com/KoviOfficial/CSU-Pulse/releases/tag/v0.1.0-rc1) 面向 Windows x64，需要 [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)。安装版和单文件版任选其一。macOS 已有适配代码，尚未完成实机验证。
+当前候选版 [v0.1.0-rc1](https://github.com/KoviOfficial/CSU-Pulse/releases/tag/v0.1.0-rc1) 提供 Windows x64 和 [macOS 通用版](#macos-安装)。
+
+### Windows 安装
+
+需要 [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)。安装版和单文件版任选其一。
 
 | Windows 发布文件 | 用途 |
 |---|---|
@@ -23,7 +28,17 @@ CSU Pulse 是中南大学智慧学工「平安打卡」的非官方客户端。�
 | [csu-pulse.exe](https://github.com/KoviOfficial/CSU-Pulse/releases/download/v0.1.0-rc1/csu-pulse.exe) | 单文件版，双击运行，无需安装 |
 | [SHA256SUMS.txt](https://github.com/KoviOfficial/CSU-Pulse/releases/download/v0.1.0-rc1/SHA256SUMS.txt) | 两个发布文件的 SHA-256 校验值。可用 `Get-FileHash .\csu-pulse.exe` 核对单文件版 |
 
-两个候选版程序均未签名。安装版和单文件版共用同一 Windows 用户的数据目录，单文件版不会把账号和配置放在程序旁边。
+两个 Windows 程序均未签名。安装版和单文件版共用同一 Windows 用户的数据目录，单文件版不会把账号和配置放在程序旁边。
+
+### macOS 安装
+
+Apple Silicon 和 Intel Mac 使用同一个 Universal 2 安装包。
+
+1. 下载 [磁盘映像（DMG）](https://github.com/KoviOfficial/CSU-Pulse/releases/download/v0.1.0-rc1/CSU-Pulse-0.1.0-rc1-macOS-Universal.dmg)，打开后将 **CSU Pulse** 拖入「应用程序」，然后推出磁盘映像。也可以下载 [应用压缩包（ZIP）](https://github.com/KoviOfficial/CSU-Pulse/releases/download/v0.1.0-rc1/CSU-Pulse-0.1.0-rc1-macOS-Universal.app.zip)，解压后将应用移到「应用程序」。
+2. 可在下载目录运行 `shasum -a 256 CSU-Pulse-0.1.0-rc1-macOS-Universal.dmg`，与 [macOS 校验文件](https://github.com/KoviOfficial/CSU-Pulse/releases/download/v0.1.0-rc1/SHA256SUMS-macOS.txt) 中对应的值比较。使用 ZIP 时请替换文件名。
+3. 从「应用程序」启动。此版本仅有本地临时签名（ad hoc），没有 Apple Developer ID 签名，也未经 Apple 公证。若 macOS 提示无法验证开发者，请先确认下载来源和校验值，再决定是否在「系统设置 → 隐私与安全性」中允许打开。
+
+macOS 版已经过自动构建和命令行启动检查，尚未在两种芯片的 Mac 上完整验证登录、钥匙串和定时任务。首次开启后请核对运行日志和学校系统记录。
 
 ### 第一次使用
 
@@ -132,11 +147,14 @@ cargo clippy --workspace --locked --all-targets -- -D warnings
 # Windows x64：NSIS 安装程序
 npx --yes --package @tauri-apps/cli@2 tauri bundle --bundles nsis
 
-# macOS：应用与磁盘映像
-npx --yes --package @tauri-apps/cli@2 tauri build --bundles app,dmg
+# macOS：Universal 2 应用与磁盘映像
+rustup target add aarch64-apple-darwin x86_64-apple-darwin
+npx --yes --package @tauri-apps/cli@2.13.1 tauri build --target universal-apple-darwin --bundles app,dmg -- --locked
 ```
 
-产物位于 `target/release/bundle/`。自行构建的文件可能与发布附件的 SHA-256 不同，分发时请为实际文件重新计算校验值，并附带完整许可声明。
+Windows 产物位于 `target/release/bundle/`，macOS 通用版位于 `target/universal-apple-darwin/release/bundle/`。自行构建的文件可能与发布附件的 SHA-256 不同，分发时请为实际文件重新计算校验值，并附带完整许可声明。
+
+推送与项目版本一致的 `v` 开头的版本标签时，[Desktop release](.github/workflows/release.yml) 会测试并打包两个平台，分别生成 SHA-256 校验文件。带预发布后缀的版本会标为预发布。补发旧版 macOS 包时，可在 Actions 中手动选择已有标签并勾选 `mac_only`，不会覆盖同名附件。
 
 ## 命令行
 
